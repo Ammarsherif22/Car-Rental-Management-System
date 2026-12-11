@@ -1,0 +1,107 @@
+﻿@model IEnumerable<Cars.Models.Booking>
+@using Cars.Models
+@{
+    ViewData["Title"] = "My Bookings";
+    Layout = "~/Views/Shared/_SiteLayout.cshtml";
+}
+
+<section class="bookings-page">
+    <div class="page-title">
+        <h1>My Bookings</h1>
+        <p>Track your reservations and payments.</p>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert-box success">@TempData["Success"]</div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="empty-box">
+            You haven't made any bookings yet.
+            <a asp-controller="Cars" asp-action="Index" asp-fragment="cars">Browse our fleet</a>.
+        </div>
+    }
+    else
+    {
+        foreach (var booking in Model)
+        {
+            var latestPayment = booking.Payments.OrderByDescending(p => p.SubmittedAt).FirstOrDefault();
+            var car = booking.Items.FirstOrDefault()?.Car;
+
+            var bookingClass = "good";
+            if (booking.Status == BookingStatus.Pending) { bookingClass = "pending"; }
+            if (booking.Status == BookingStatus.Cancelled) { bookingClass = "bad"; }
+
+            var isNotCancelled = booking.Status != BookingStatus.Cancelled;
+            var noPaymentYet = latestPayment == null;
+            var paymentRejected = latestPayment != null && latestPayment.Status == PaymentStatus.Rejected;
+            var canUpload = isNotCancelled && (noPaymentYet || paymentRejected);
+            var canCancel = booking.Status == BookingStatus.Pending;
+            var canRate = booking.Status == BookingStatus.Completed && car != null;
+
+            <article class="booking-card">
+                <img src="@(car?.ImageUrl ?? "")" alt="@car?.Name" />
+
+                <div>
+                    <span class="ref-badge">@booking.Reference</span>
+                    <h3>@car?.Name</h3>
+                    <span class="muted">
+                        @booking.PickupDate.ToString("MMM dd") &rarr; @booking.ReturnDate.ToString("MMM dd, yyyy")
+                        (@booking.Days @(booking.Days == 1 ? "day" : "days"))
+                    </span>
+                    <span class="muted">Pick-up: @booking.PickupLocation?.City</span>
+                </div>
+
+                <div>
+                    <div class="booking-amount">@booking.TotalAmount.ToString("N0") EGP</div>
+                    <span class="status-chip @bookingClass">Booking: @booking.Status</span>
+
+                    @if (latestPayment != null)
+                    {
+                        if (latestPayment.Status == PaymentStatus.PendingReview)
+                        {
+                            <span class="status-chip pending">Payment: Pending Review</span>
+                        }
+                        else if (latestPayment.Status == PaymentStatus.Approved)
+                        {
+                            <span class="status-chip good">Payment: Approved</span>
+                        }
+                        else if (latestPayment.Status == PaymentStatus.Rejected)
+                        {
+                            <span class="status-chip bad">Payment: Rejected</span>
+                            <span class="reject-reason">Reason: @latestPayment.RejectionReason</span>
+                        }
+                    }
+                </div>
+
+                <div class="booking-actions">
+                    @if (canUpload)
+                    {
+                        <a asp-action="UploadReceipt" asp-route-bookingId="@booking.Id" class="btn btn-primary">
+                            <i class="fa-solid fa-upload"></i> Upload Receipt
+                        </a>
+                    }
+
+                    @if (canRate)
+                    {
+                        <a asp-controller="Reviews" asp-action="Create" asp-route-bookingId="@booking.Id" asp-route-carId="@car!.Id" class="btn btn-outline">
+                            <i class="fa-solid fa-star"></i> Rate Car
+                        </a>
+                    }
+
+                    @if (canCancel)
+                    {
+                        <form asp-action="Cancel" asp-route-id="@booking.Id" method="post"
+                              onsubmit="return confirm('Are you sure you want to cancel this booking?');">
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fa-solid fa-xmark"></i> Cancel Booking
+                            </button>
+                        </form>
+                    }
+                </div>
+            </article>
+        }
+    }
+</section>

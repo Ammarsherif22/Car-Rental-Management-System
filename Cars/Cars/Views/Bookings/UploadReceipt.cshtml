@@ -1,0 +1,115 @@
+﻿@model Cars.ViewModels.UploadReceiptViewModel
+@{
+    ViewData["Title"] = "Payment";
+    Layout = "~/Views/Shared/_SiteLayout.cshtml";
+}
+
+<section class="checkout-page">
+    <div class="page-title">
+        <h1>Payment</h1>
+        <p>Complete your payment and submit your transfer receipt.</p>
+    </div>
+
+    <div class="checkout-layout">
+        <section class="panel">
+            <h2>Payment Method</h2>
+
+            <div class="payment-method">
+                <h3>InstaPay</h3>
+                <p>Transfer the total amount using InstaPay.</p>
+
+                <p class="account-label">InstaPay account / address</p>
+                <p class="account-value">carsrental@instapay</p>
+
+                <p class="account-label">Amount to transfer</p>
+                <p class="account-value">@Model.TotalAmount.ToString("N0") EGP</p>
+            </div>
+
+            <h2>Upload Transfer Receipt</h2>
+
+            <form asp-action="UploadReceipt" method="post" enctype="multipart/form-data">
+                <input type="hidden" asp-for="BookingId" />
+                <div asp-validation-summary="ModelOnly"></div>
+
+                <div class="form-group">
+                    <label asp-for="TransactionReference">Transaction Reference (optional)</label>
+                    <input asp-for="TransactionReference" placeholder="e.g. 632145896521" />
+                    <span asp-validation-for="TransactionReference"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="ReceiptFile">Transfer Receipt Image</label>
+                    <div class="upload-box">
+                        <p>Select a clear screenshot of your InstaPay transfer.</p>
+                        <input asp-for="ReceiptFile" type="file" accept="image/png,image/jpeg,image/webp" />
+
+                        <div class="upload-preview" id="receiptPreview">
+                            <img id="previewImage" alt="Receipt preview" />
+                            <p id="fileName"></p>
+                        </div>
+                    </div>
+                    <span asp-validation-for="ReceiptFile"></span>
+                    <p class="hint">Accepted: JPG, PNG, WEBP. Maximum size: 5 MB.</p>
+                </div>
+
+                <div class="notice">
+                    Uploading a receipt does not confirm your booking. The admin must verify the transfer first.
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">
+                    <i class="fa-solid fa-paper-plane"></i> Submit Receipt
+                </button>
+            </form>
+        </section>
+
+        <aside class="panel">
+            <h2>Booking Summary</h2>
+
+            <div class="total-row">
+                <span>Booking reference</span>
+                <span class="ref-badge">@Model.BookingReference</span>
+            </div>
+            <div class="total-row">
+                <span>Payment method</span>
+                <strong>InstaPay</strong>
+            </div>
+            <div class="total-row grand-total">
+                <span>Total Amount</span>
+                <span>@Model.TotalAmount.ToString("N0") EGP</span>
+            </div>
+
+            <a class="btn btn-outline btn-block" asp-action="MyBookings">Pay Later</a>
+        </aside>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const fileInput = document.getElementById('ReceiptFile');
+        const preview = document.getElementById('receiptPreview');
+        const previewImage = document.getElementById('previewImage');
+        const fileName = document.getElementById('fileName');
+
+        fileInput.addEventListener('change', function () {
+            const file = fileInput.files[0];
+
+            if (!file) {
+                preview.classList.remove('show');
+                return;
+            }
+
+            if (file.size > 5 * 1024 * 1024) {
+                alert('The file is too large. Maximum size is 5 MB.');
+                fileInput.value = '';
+                preview.classList.remove('show');
+                return;
+            }
+
+            previewImage.src = URL.createObjectURL(file);
+            fileName.textContent = file.name;
+            preview.classList.add('show');
+        });
+    </script>
+}

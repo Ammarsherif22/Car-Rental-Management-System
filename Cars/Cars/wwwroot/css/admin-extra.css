@@ -1,0 +1,66 @@
+.flash { margin-bottom: 18px; padding: 12px 15px; border: 1px solid rgba(124, 201, 162, .4); border-radius: 9px; background: rgba(124, 201, 162, .08); color: var(--green); font-size: 11px; }
+.flash.error { border-color: rgba(231, 143, 143, .4); background: rgba(231, 143, 143, .08); color: var(--red); }
+.logout-form { margin: 0; }
+.side-link.logout-btn { width: 100%; border: 0; background: transparent; font-family: inherit; text-align: left; cursor: pointer; }
+.inline-form { display: inline; }
+.empty-note { padding: 26px; color: var(--muted); font-size: 11px; text-align: center; }
+.stat-link { color: var(--primary); }
+.field-validation-error, .text-danger { color: var(--red); font-size: 10px; }
+.validation-summary-errors ul { margin-bottom: 12px; color: var(--red); font-size: 11px; list-style: none; }
+.input-validation-error { border-color: var(--red) !important; }
+
+
+
+
+
+/* ===== Manage Cars ===== */
+.car-cell { display: flex; align-items: center; gap: 11px; }
+.car-cell .cell-main { font-size: 11px; font-weight: 600; }
+.car-cell small { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; }
+.plate { padding: 3px 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 10px; }
+.action-group form { margin: 0; }
+.action-btn { display: inline-grid; place-items: center; cursor: pointer; text-decoration: none; }
+.preview-img { height: 70px; margin-top: 4px; border-radius: 8px; object-fit: cover; }
+.form-grid .field-validation-error { margin-top: -2px; }
+
+
+
+/* ===== Admin Bookings ===== */
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 19px; }
+.tab { padding: 8px 14px; border: 1px solid var(--border); border-radius: 9px; color: var(--muted); font-size: 11px; transition: var(--transition); }
+.tab:hover, .tab.active { border-color: var(--primary); color: var(--primary); background: rgba(214, 189, 130, .08); }
+.sub { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; }
+.date-in { color: var(--green); font-size: 11px; font-weight: 600; }
+.date-out { color: var(--red); font-size: 11px; font-weight: 600; }
+.status-form { display: flex; gap: 6px; align-items: center; }
+.status-form select { height: 34px; padding: 0 9px; border: 1px solid var(--border); border-radius: 8px; outline: none; background: #1e1f1d; color: var(--text); font-size: 11px; }
+.status-form select:focus { border-color: var(--primary); }
+.status-form .btn { padding: 8px 12px; }
+
+
+
+/* ===== Payments + Locations ===== */
+.status.pendingreview { color: var(--primary); background: rgba(214, 189, 130, .1); }
+.status.approved, .status.active { color: var(--green); background: rgba(124, 201, 162, .1); }
+.status.rejected, .status.inactive { color: var(--red); background: rgba(231, 143, 143, .1); }
+.reject-note { display: block; margin-top: 4px; color: var(--red); font-size: 10px; }
+.cars-chip { display: inline-block; padding: 4px 10px; border-radius: 20px; background: rgba(134, 184, 232, .1); color: var(--blue); font-size: 10px; font-weight: 500; }
+.form-grid .check-row { flex-direction: row; align-items: center; gap: 9px; }
+.form-grid .check-row input { width: auto; height: auto; accent-color: var(--primary); }
+.narrow-panel { max-width: 640px; }
+.action-group .btn { padding: 7px 11px; }
+
+
+
+
+/* ===== Admin Bookings ===== */
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 19px; }
+.tab { padding: 8px 14px; border: 1px solid var(--border); border-radius: 9px; color: var(--muted); font-size: 11px; transition: var(--transition); }
+.tab:hover, .tab.active { border-color: var(--primary); color: var(--primary); background: rgba(214, 189, 130, .08); }
+.sub { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; }
+.date-in { color: var(--green); font-size: 11px; font-weight: 600; }
+.date-out { color: var(--red); font-size: 11px; font-weight: 600; }
+.status-form { display: flex; gap: 6px; align-items: center; }
+.status-form select { height: 34px; padding: 0 9px; border: 1px solid var(--border); border-radius: 8px; outline: none; background: #1e1f1d; color: var(--text); font-size: 11px; }
+.status-form select:focus { border-color: var(--primary); }
+.status-form .btn { padding: 8px 12px; }

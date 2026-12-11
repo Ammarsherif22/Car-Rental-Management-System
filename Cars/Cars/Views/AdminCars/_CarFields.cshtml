@@ -1,0 +1,66 @@
+@model Cars.ViewModels.CarFormViewModel
+@using Cars.Models
+
+<input type="hidden" asp-for="Id" />
+<input type="hidden" asp-for="ExistingImageUrl" />
+
+<div class="form-grid">
+    <label>Car name
+        <input asp-for="Name" placeholder="e.g. BMW X5" />
+        <span asp-validation-for="Name"></span>
+    </label>
+
+    <label>Plate number
+        <input asp-for="PlateNumber" placeholder="e.g. ABC 1234" />
+        <span asp-validation-for="PlateNumber"></span>
+    </label>
+
+    <label>Year
+        <input asp-for="Year" type="number" />
+        <span asp-validation-for="Year"></span>
+    </label>
+
+    <label>Branch / Location
+        <select asp-for="LocationId" asp-items="Model.Locations"></select>
+        <span asp-validation-for="LocationId"></span>
+    </label>
+
+    <label>Price per day (EGP)
+        <input asp-for="PricePerDay" type="number" step="1" />
+        <span asp-validation-for="PricePerDay"></span>
+    </label>
+
+    <label>Seats
+        <input asp-for="Seats" type="number" />
+        <span asp-validation-for="Seats"></span>
+    </label>
+
+    <label>Category
+        <select asp-for="Category" asp-items="Html.GetEnumSelectList<CarCategory>()"></select>
+    </label>
+
+    <label>Transmission
+        <select asp-for="Transmission" asp-items="Html.GetEnumSelectList<Transmission>()"></select>
+    </label>
+
+    <label>Fuel type
+        <select asp-for="Fuel" asp-items="Html.GetEnumSelectList<FuelType>()"></select>
+    </label>
+
+    <label>Status
+        <select asp-for="Status" asp-items="Html.GetEnumSelectList<CarStatus>()"></select>
+    </label>
+
+    <label class="full-width">Car image (optional)
+        <input asp-for="ImageFile" type="file" accept="image/*" />
+        @if (!string.IsNullOrEmpty(Model.ExistingImageUrl))
+        {
+            <img class="preview-img" src="@Model.ExistingImageUrl" alt="Current image" />
+        }
+    </label>
+
+    <label class="full-width">Description
+        <textarea asp-for="Description" rows="3" placeholder="Short description of the vehicle"></textarea>
+        <span asp-validation-for="Description"></span>
+    </label>
+</div>

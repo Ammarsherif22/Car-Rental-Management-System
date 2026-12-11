@@ -1,0 +1,143 @@
+﻿@model IEnumerable<Cars.Models.Payment>
+@using Cars.Models
+@{
+    Layout = "~/Views/Shared/_AdminSiteLayout.cshtml";
+    ViewData["Title"] = "Payment Reviews";
+
+    var selected = (ViewBag.SelectedStatus as PaymentStatus?)?.ToString() ?? "";
+}
+
+<div class="welcome-row">
+    <div>
+        <h2>InstaPay Receipt Reviews</h2>
+        <p>Verify customer transfers and approve or reject receipts.</p>
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="flash">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="flash error">@TempData["Error"]</div>
+}
+
+<section class="panel">
+    <div class="tabs">
+        <a class="tab @(selected == "" ? "active" : "")" asp-action="Index">All</a>
+        <a class="tab @(selected == "PendingReview" ? "active" : "")" asp-action="Index" asp-route-status="@PaymentStatus.PendingReview">Pending</a>
+        <a class="tab @(selected == "Approved" ? "active" : "")" asp-action="Index" asp-route-status="@PaymentStatus.Approved">Approved</a>
+        <a class="tab @(selected == "Rejected" ? "active" : "")" asp-action="Index" asp-route-status="@PaymentStatus.Rejected">Rejected</a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-note">No receipts found.</div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>BOOKING REF</th>
+                        <th>CUSTOMER</th>
+                        <th>AMOUNT</th>
+                        <th>TRANSACTION REF</th>
+                        <th>RECEIPT</th>
+                        <th>STATUS</th>
+                        <th>ACTIONS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="booking-id">@item.Booking.Reference</td>
+                            <td>
+                                <div class="cell-main">@item.Booking.ContactName</div>
+                                <span class="sub">@item.SubmittedAt.ToString("yyyy-MM-dd HH:mm")</span>
+                            </td>
+                            <td>@item.Amount.ToString("N0") EGP</td>
+                            <td>@(item.TransactionReference ?? "-")</td>
+                            <td>
+                                <a class="btn btn-outline" href="@item.ReceiptPath" target="_blank">
+                                    <i class="fa-solid fa-image"></i> View
+                                </a>
+                            </td>
+                            <td>
+                                <span class="status @item.Status.ToString().ToLower()">@item.Status</span>
+                                @if (item.Status == PaymentStatus.Rejected)
+                                {
+                                    <span class="reject-note">@item.RejectionReason</span>
+                                }
+                            </td>
+                            <td>
+                                @if (item.Status == PaymentStatus.PendingReview)
+                                {
+                                    <div class="action-group">
+                                        <form asp-action="Approve" asp-route-id="@item.Id" method="post">
+                                            <button type="submit" class="btn btn-primary">Approve</button>
+                                        </form>
+                                        <button type="button" class="btn btn-outline reject-btn"
+                                                data-id="@item.Id" data-ref="@item.Booking.Reference">Reject</button>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="sub">Reviewed</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<div class="modal" id="rejectModal" aria-hidden="true">
+    <div class="modal-card">
+        <button type="button" class="modal-close" id="closeReject" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+        <div class="modal-heading">
+            <span class="eyebrow">PAYMENT REVIEW</span>
+            <h2>Reject Receipt</h2>
+            <p id="rejectRef"></p>
+        </div>
+
+        <form asp-action="Reject" method="post">
+            <input type="hidden" name="id" id="rejectId" />
+            <div class="form-grid">
+                <label class="full-width">Rejection reason
+                    <input type="text" name="rejectionReason" required placeholder="e.g. Blurry image or wrong amount" />
+                </label>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn btn-outline" id="cancelReject">Cancel</button>
+                <button type="submit" class="btn btn-primary">Confirm Reject</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        var modal = document.getElementById('rejectModal');
+
+        function closeModal() { modal.classList.remove('open'); }
+
+        document.querySelectorAll('.reject-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                document.getElementById('rejectId').value = btn.dataset.id;
+                document.getElementById('rejectRef').textContent = 'Booking ' + btn.dataset.ref;
+                modal.classList.add('open');
+            });
+        });
+
+        document.getElementById('closeReject').addEventListener('click', closeModal);
+        document.getElementById('cancelReject').addEventListener('click', closeModal);
+        modal.addEventListener('click', function (e) { if (e.target === modal) { closeModal(); } });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeModal(); } });
+    </script>
+}

@@ -1,0 +1,118 @@
+﻿@model IEnumerable<Cars.Models.Car>
+@{
+    Layout = "~/Views/Shared/_AdminSiteLayout.cshtml";
+    ViewData["Title"] = "Manage Cars";
+}
+
+<div class="welcome-row">
+    <div>
+        <h2>Manage Cars</h2>
+        <p>Add new vehicles, update details, and manage fleet status.</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create"><i class="fa-solid fa-plus"></i> Add New Car</a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="flash">@TempData["Success"]</div>
+}
+
+<section class="panel">
+    <div class="toolbar">
+        <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input id="carSearch" type="search" placeholder="Search by car name or plate..." aria-label="Search cars">
+        </div>
+        <select id="carCategoryFilter" aria-label="Filter by category">
+            <option value="all">All categories</option>
+            <option value="Sedan">Sedan</option>
+            <option value="SUV">SUV</option>
+            <option value="Sports">Sports / Luxury</option>
+        </select>
+        <select id="carStatusFilter" aria-label="Filter by status">
+            <option value="all">All statuses</option>
+            <option value="Available">Available</option>
+            <option value="Rented">Rented</option>
+            <option value="Maintenance">Maintenance</option>
+        </select>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>VEHICLE</th>
+                    <th>PLATE</th>
+                    <th>CATEGORY</th>
+                    <th>LOCATION</th>
+                    <th>PRICE / DAY</th>
+                    <th>STATUS</th>
+                    <th>ACTIONS</th>
+                </tr>
+            </thead>
+            <tbody id="carsTableBody">
+                @foreach (var car in Model)
+                {
+                    var searchText = (car.Name + " " + car.PlateNumber).ToLower();
+                    <tr data-search="@searchText" data-category="@car.Category" data-status="@car.Status">
+                        <td>
+                            <div class="car-cell">
+                                <img class="car-thumb" src="@(car.ImageUrl ?? "")" alt="@car.Name" />
+                                <div>
+                                    <div class="cell-main">@car.Name (@car.Year)</div>
+                                    <small>@car.Transmission &bull; @car.Fuel</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span class="plate">@car.PlateNumber</span></td>
+                        <td>@car.Category</td>
+                        <td>@car.Location?.City</td>
+                        <td>@car.PricePerDay.ToString("N0") EGP</td>
+                        <td><span class="status @car.Status.ToString().ToLower()">@car.Status</span></td>
+                        <td>
+                            <div class="action-group">
+                                <a class="action-btn" asp-action="Edit" asp-route-id="@car.Id" title="Edit"><i class="fa-solid fa-pen"></i></a>
+                                <form asp-action="Delete" asp-route-id="@car.Id" method="post"
+                                      onsubmit="return confirm('Are you sure you want to remove this car?');">
+                                    <button type="submit" class="action-btn delete" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="table-empty hidden" id="carsEmpty">No cars match your search.</div>
+</section>
+
+@section Scripts {
+    <script>
+        var search = document.getElementById('carSearch');
+        var catSel = document.getElementById('carCategoryFilter');
+        var statSel = document.getElementById('carStatusFilter');
+        var rows = document.querySelectorAll('#carsTableBody tr');
+        var empty = document.getElementById('carsEmpty');
+
+        function applyFilters() {
+            var q = search.value.trim().toLowerCase();
+            var visible = 0;
+
+            rows.forEach(function (row) {
+                var ok = row.dataset.search.indexOf(q) !== -1
+                    && (catSel.value === 'all' || row.dataset.category === catSel.value)
+                    && (statSel.value === 'all' || row.dataset.status === statSel.value);
+
+                row.classList.toggle('hidden', !ok);
+                if (ok) { visible++; }
+            });
+
+            empty.classList.toggle('hidden', visible !== 0);
+        }
+
+        search.addEventListener('input', applyFilters);
+        catSel.addEventListener('change', applyFilters);
+        statSel.addEventListener('change', applyFilters);
+    </script>
+}

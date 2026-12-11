@@ -1,0 +1,45 @@
+﻿@model Cars.Models.Location
+@{
+    Layout = "~/Views/Shared/_AdminSiteLayout.cshtml";
+    ViewData["Title"] = "Add New Location";
+}
+
+<div class="welcome-row">
+    <div>
+        <h2>Add New Location</h2>
+        <p>Create a new pick-up and return branch.</p>
+    </div>
+</div>
+
+<section class="panel narrow-panel">
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly"></div>
+
+        <div class="form-grid">
+            <label>City
+                <input asp-for="City" placeholder="e.g. Cairo" />
+                <span asp-validation-for="City"></span>
+            </label>
+
+            <label>Pick-up point / branch name
+                <input asp-for="PickupPoint" placeholder="e.g. Cairo Airport - Terminal 3" />
+                <span asp-validation-for="PickupPoint"></span>
+            </label>
+
+            <label class="full-width check-row">
+                <input asp-for="IsActive" checked />
+                Active (available for bookings)
+            </label>
+        </div>
+
+        <div class="form-actions">
+            <a class="btn btn-outline" asp-action="Index">Cancel</a>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Location</button>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <partial name="_ValidationScriptsPartial" />
+}

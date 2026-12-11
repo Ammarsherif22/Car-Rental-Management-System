@@ -1,0 +1,69 @@
+﻿@model IEnumerable<Cars.Models.Location>
+@{
+    Layout = "~/Views/Shared/_AdminSiteLayout.cshtml";
+    ViewData["Title"] = "Manage Locations";
+}
+
+<div class="welcome-row">
+    <div>
+        <h2>Pick-up &amp; Return Locations</h2>
+        <p>Manage your branches and their availability.</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create"><i class="fa-solid fa-plus"></i> Add New Location</a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="flash">@TempData["Success"]</div>
+}
+
+<section class="panel">
+    @if (!Model.Any())
+    {
+        <div class="empty-note">No locations yet.</div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>CITY</th>
+                        <th>PICK-UP POINT</th>
+                        <th>ASSIGNED CARS</th>
+                        <th>STATUS</th>
+                        <th>ACTIONS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="cell-main">@item.City</td>
+                            <td>@(item.PickupPoint ?? "-")</td>
+                            <td><span class="cars-chip">@item.Cars.Count cars</span></td>
+                            <td>
+                                @if (item.IsActive)
+                                {
+                                    <span class="status active">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="status inactive">Inactive</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="action-group">
+                                    <a class="action-btn" asp-action="Edit" asp-route-id="@item.Id" title="Edit"><i class="fa-solid fa-pen"></i></a>
+                                    <form asp-action="ToggleStatus" asp-route-id="@item.Id" method="post">
+                                        <button type="submit" class="btn btn-outline">@(item.IsActive ? "Deactivate" : "Activate")</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

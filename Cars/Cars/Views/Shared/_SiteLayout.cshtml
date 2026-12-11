@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Rent your ideal car with DriveRent.">
+    <title>@ViewData["Title"] | DriveRent</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="~/css/driverent.css" asp-append-version="true">
+</head>
+<body>
+    @{
+        var isAuth = User.Identity != null && User.Identity.IsAuthenticated;
+    }
+    <header class="navbar">
+        <div class="nav-container">
+            <a asp-controller="Cars" asp-action="Index" class="logo"><i class="fa-solid fa-car-side"></i> Drive<span>Rent</span></a>
+
+            <nav class="nav-menu" id="navMenu">
+                <a asp-controller="Cars" asp-action="Index" class="nav-link">Home</a>
+                <a asp-controller="Cars" asp-action="Index" asp-fragment="cars" class="nav-link">Available Cars</a>
+                <a asp-controller="Cars" asp-action="Index" asp-fragment="features" class="nav-link">Features</a>
+                <a asp-controller="Cars" asp-action="Index" asp-fragment="reviews" class="nav-link">Reviews</a>
+                <a asp-controller="Locations" asp-action="Index" class="nav-link">Locations</a>
+
+                @if (isAuth && User.IsInRole("Customer"))
+                {
+                    <a asp-controller="Bookings" asp-action="MyBookings" class="nav-link">My Bookings</a>
+                }
+
+                @if (isAuth && User.IsInRole("Admin"))
+                {
+                    <a asp-controller="Admin" asp-action="Dashboard" class="btn btn-outline">
+                        <i class="fa-solid fa-gauge-high"></i> Admin Dashboard
+                    </a>
+                }
+            </nav>
+
+            <div class="auth-btns">
+                @if (isAuth)
+                {
+                    <span class="nav-user"><i class="fa-regular fa-user"></i> @User.Identity!.Name</span>
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="logout-form">
+                        <button type="submit" class="btn btn-outline"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+                    </form>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-outline"><i class="fa-regular fa-user"></i> Sign In</a>
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-primary">Register</a>
+                }
+            </div>
+        </div>
+    </header>
+
+    <main class="@(ViewData["Hero"] is true ? "" : "page-main")">
+        @RenderBody()
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-brand">
+                <a asp-controller="Cars" asp-action="Index" class="logo"><i class="fa-solid fa-car-side"></i> Drive<span>Rent</span></a>
+                <p>Your journey, your choice. Comfortable and reliable car rentals for every destination.</p>
+            </div>
+            <div class="footer-links">
+                <h3>Quick Links</h3>
+                <a asp-controller="Cars" asp-action="Index">Home</a>
+                <a asp-controller="Cars" asp-action="Index" asp-fragment="cars">Available Cars</a>
+                <a asp-controller="Cars" asp-action="Index" asp-fragment="features">Features</a>
+                <a asp-controller="Cars" asp-action="Index" asp-fragment="reviews">Reviews</a>
+            </div>
+            <div class="footer-contact">
+                <h3>Contact</h3>
+                <p><i class="fa-regular fa-envelope"></i> support@driverent.example</p>
+                <p><i class="fa-solid fa-phone"></i> +20 100 000 0000</p>
+                <div class="social-links">
+                    <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">&copy; @DateTime.Now.Year DriveRent. All rights reserved.</div>
+    </footer>
+
+    <script src="~/js/driverent.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

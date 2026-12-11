@@ -1,0 +1,51 @@
+﻿@model Cars.ViewModels.ReviewFormViewModel
+@{
+    ViewData["Title"] = "Rate Your Ride";
+    Layout = "~/Views/Shared/_SiteLayout.cshtml";
+}
+
+<section class="auth-page">
+    <div class="auth-card wide">
+        <div class="auth-header">
+            <h2>Rate Your Experience</h2>
+            <p>
+                Car: <strong>@Model.CarName</strong> &bull;
+                Booking: <span class="ref-badge">@Model.BookingReference</span>
+            </p>
+        </div>
+
+        <form asp-action="Create" method="post" class="auth-form">
+            <input type="hidden" asp-for="BookingId" />
+            <input type="hidden" asp-for="CarId" />
+            <div asp-validation-summary="ModelOnly"></div>
+
+            <div class="form-group">
+                <label asp-for="Rating">Rating</label>
+                <select asp-for="Rating">
+                    <option value="5">★★★★★ (5 - Excellent)</option>
+                    <option value="4">★★★★☆ (4 - Very Good)</option>
+                    <option value="3">★★★☆☆ (3 - Good)</option>
+                    <option value="2">★★☆☆☆ (2 - Fair)</option>
+                    <option value="1">★☆☆☆☆ (1 - Poor)</option>
+                </select>
+                <span asp-validation-for="Rating"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Comment">Your Review (Optional)</label>
+                <textarea asp-for="Comment" rows="4" placeholder="Share your experience about the car condition, cleanliness, and service..."></textarea>
+                <span asp-validation-for="Comment"></span>
+            </div>
+
+            <div class="review-form-actions">
+                <a asp-controller="Bookings" asp-action="MyBookings" class="btn btn-outline">Back</a>
+                <button type="submit" class="btn btn-primary">Submit Review</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <partial name="_ValidationScriptsPartial" />
+}

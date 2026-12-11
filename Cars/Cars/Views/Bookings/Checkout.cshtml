@@ -1,0 +1,151 @@
+﻿@model Cars.ViewModels.CheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout";
+    Layout = "~/Views/Shared/_SiteLayout.cshtml";
+
+    var days = Model.ReturnDate.DayNumber - Model.PickupDate.DayNumber;
+    if (days < 0) { days = 0; }
+    var todayText = DateTime.Today.ToString("yyyy-MM-dd");
+}
+
+<section class="checkout-page">
+    <div class="page-title">
+        <h1>Checkout</h1>
+        <p>Review your booking and enter your contact details.</p>
+    </div>
+
+    <form asp-action="Checkout" method="post">
+        <input type="hidden" asp-for="CarId" />
+        <div asp-validation-summary="ModelOnly"></div>
+
+        <div class="checkout-layout">
+            <div>
+                <section class="panel">
+                    <h2>Rental Details</h2>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label asp-for="PickupDate">Pick-up Date</label>
+                            <input asp-for="PickupDate" type="date" id="pickupDate" min="@todayText" />
+                            <span asp-validation-for="PickupDate"></span>
+                        </div>
+                        <div class="form-group">
+                            <label asp-for="PickupTime">Pick-up Time</label>
+                            <input asp-for="PickupTime" type="time" />
+                            <span asp-validation-for="PickupTime"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label asp-for="ReturnDate">Return Date</label>
+                            <input asp-for="ReturnDate" type="date" id="returnDate" min="@todayText" />
+                            <span asp-validation-for="ReturnDate"></span>
+                        </div>
+                        <div class="form-group">
+                            <label asp-for="ReturnTime">Return Time</label>
+                            <input asp-for="ReturnTime" type="time" />
+                            <span asp-validation-for="ReturnTime"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="ReturnLocationId">Return Location</label>
+                        <select asp-for="ReturnLocationId" asp-items="Model.Locations"></select>
+                    </div>
+                </section>
+
+                <section class="panel">
+                    <h2>Contact Information</h2>
+
+                    <div class="form-group">
+                        <label asp-for="ContactName">Full Name</label>
+                        <input asp-for="ContactName" placeholder="Enter your full name" />
+                        <span asp-validation-for="ContactName"></span>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label asp-for="ContactPhone">Phone Number</label>
+                            <input asp-for="ContactPhone" placeholder="01xxxxxxxxx" />
+                            <span asp-validation-for="ContactPhone"></span>
+                        </div>
+                        <div class="form-group">
+                            <label asp-for="ContactEmail">Email Address</label>
+                            <input asp-for="ContactEmail" placeholder="example@email.com" />
+                            <span asp-validation-for="ContactEmail"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Address">Delivery / Pick-up Address</label>
+                        <textarea asp-for="Address" placeholder="Street, District, City"></textarea>
+                        <span asp-validation-for="Address"></span>
+                    </div>
+                </section>
+            </div>
+
+            <aside class="panel">
+                <h2>Order Summary</h2>
+
+                <div class="summary-car">
+                    <img src="@(Model.CarImageUrl ?? "")" alt="@Model.CarName" />
+                    <div>
+                        <h3>@Model.CarName</h3>
+                        <p class="muted">Pick-up: @Model.PickupLocationName</p>
+                    </div>
+                </div>
+
+                <div class="total-row">
+                    <span>Price per day</span>
+                    <strong>@Model.PricePerDay.ToString("N0") EGP</strong>
+                </div>
+                <div class="total-row">
+                    <span>Duration</span>
+                    <strong id="daysCount">@days @(days == 1 ? "Day" : "Days")</strong>
+                </div>
+                <div class="total-row grand-total">
+                    <span>Total Amount</span>
+                    <span id="totalPrice">@((Model.PricePerDay * days).ToString("N0")) EGP</span>
+                </div>
+
+                <div class="notice">
+                    After you confirm, you will be asked to upload your InstaPay receipt to complete the booking.
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">
+                    <i class="fa-solid fa-lock"></i> Confirm &amp; Proceed to Payment
+                </button>
+                <a class="btn btn-outline btn-block" asp-controller="Cars" asp-action="Index" asp-fragment="cars">Back to Cars</a>
+            </aside>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const pricePerDay = @Model.PricePerDay.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        const pickupInput = document.getElementById('pickupDate');
+        const returnInput = document.getElementById('returnDate');
+
+        function calculateTotal() {
+            const pDate = new Date(pickupInput.value);
+            const rDate = new Date(returnInput.value);
+            const diffDays = Math.round((rDate - pDate) / (1000 * 60 * 60 * 24));
+
+            if (diffDays > 0) {
+                document.getElementById('daysCount').innerText = diffDays + (diffDays === 1 ? ' Day' : ' Days');
+                document.getElementById('totalPrice').innerText = (diffDays * pricePerDay).toLocaleString() + ' EGP';
+            } else {
+                document.getElementById('daysCount').innerText = 'Invalid dates';
+                document.getElementById('totalPrice').innerText = '0 EGP';
+            }
+        }
+
+        pickupInput.addEventListener('change', calculateTotal);
+        returnInput.addEventListener('change', calculateTotal);
+        calculateTotal();
+    </script>
+}

@@ -1,0 +1,128 @@
+﻿@model IEnumerable<Cars.Models.Booking>
+@using Cars.Models
+@{
+    Layout = "~/Views/Shared/_AdminSiteLayout.cshtml";
+    ViewData["Title"] = "Manage Bookings";
+
+    var selected = (ViewBag.SelectedStatus as BookingStatus?)?.ToString() ?? "";
+}
+
+<div class="welcome-row">
+    <div>
+        <h2>All Bookings &amp; Schedule</h2>
+        <p>Track reservations and update their status.</p>
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="flash">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="flash error">@TempData["Error"]</div>
+}
+
+<section class="panel">
+    <div class="tabs">
+        <a class="tab @(selected == "" ? "active" : "")" asp-action="Index">All</a>
+        <a class="tab @(selected == "Pending" ? "active" : "")" asp-action="Index" asp-route-status="@BookingStatus.Pending">Pending</a>
+        <a class="tab @(selected == "Confirmed" ? "active" : "")" asp-action="Index" asp-route-status="@BookingStatus.Confirmed">Confirmed</a>
+        <a class="tab @(selected == "Completed" ? "active" : "")" asp-action="Index" asp-route-status="@BookingStatus.Completed">Completed</a>
+        <a class="tab @(selected == "Cancelled" ? "active" : "")" asp-action="Index" asp-route-status="@BookingStatus.Cancelled">Cancelled</a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-note">No bookings found.</div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>REF &amp; CAR</th>
+                        <th>CUSTOMER</th>
+                        <th>PICK-UP</th>
+                        <th>RETURN</th>
+                        <th>TOTAL</th>
+                        <th>STATUS</th>
+                        <th>UPDATE STATUS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        var car = item.Items.FirstOrDefault()?.Car;
+
+                        var options = new List<BookingStatus>();
+                        if (item.Status == BookingStatus.Confirmed)
+                        {
+                            options.Add(BookingStatus.Completed);
+                            options.Add(BookingStatus.Cancelled);
+                        }
+                        else if (item.Status == BookingStatus.Pending)
+                        {
+                            options.Add(BookingStatus.Cancelled);
+                        }
+
+                        <tr>
+                            <td>
+                                <span class="booking-id">@item.Reference</span>
+                                <div class="cell-main">@car?.Name</div>
+                                <span class="sub">Plate: @car?.PlateNumber (@item.Days @(item.Days == 1 ? "day" : "days"))</span>
+                            </td>
+
+                            <td>
+                                <div class="cell-main">@item.ContactName</div>
+                                <span class="sub">@item.ContactPhone</span>
+                            </td>
+
+                            <td>
+                                <div class="date-in">@item.PickupDate.ToString("yyyy-MM-dd") at @item.PickupTime.ToString("HH:mm")</div>
+                                <span class="sub">@item.PickupLocation?.City - @item.PickupLocation?.PickupPoint</span>
+                            </td>
+
+                            <td>
+                                <div class="date-out">@item.ReturnDate.ToString("yyyy-MM-dd") at @item.ReturnTime.ToString("HH:mm")</div>
+                                <span class="sub">@item.ReturnLocation?.City - @item.ReturnLocation?.PickupPoint</span>
+                            </td>
+
+                            <td>@item.TotalAmount.ToString("N0") EGP</td>
+
+                            <td><span class="status @item.Status.ToString().ToLower()">@item.Status</span></td>
+
+                            <td>
+                                @if (options.Any())
+                                {
+                                    <form asp-action="UpdateStatus" method="post" class="status-form"
+                                          onsubmit="return confirm('Are you sure you want to change this booking status?');">
+                                        <input type="hidden" name="id" value="@item.Id" />
+                                        <select name="status" required>
+                                            <option value="">Change to...</option>
+                                            @foreach (var st in options)
+                                            {
+                                                <option value="@st">@st</option>
+                                            }
+                                        </select>
+                                        <button type="submit" class="btn btn-outline">Save</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="sub">Final status</span>
+                                }
+
+                                @if (item.Status == BookingStatus.Pending)
+                                {
+                                    <span class="sub">Confirm it by approving the receipt in Payment Reviews.</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

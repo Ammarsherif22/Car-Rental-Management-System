@@ -1,0 +1,100 @@
+﻿@model Cars.ViewModels.CarFormViewModel
+@using Cars.Models
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Edit Car";
+}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <h5 class="mb-4">Edit Car</h5>
+
+        <form asp-action="Edit" method="post" enctype="multipart/form-data">
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="ExistingImageUrl" />
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="Name" class="form-label"></label>
+                    <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-3">
+                    <label asp-for="PlateNumber" class="form-label"></label>
+                    <input asp-for="PlateNumber" class="form-control" />
+                    <span asp-validation-for="PlateNumber" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-3">
+                    <label asp-for="Year" class="form-label"></label>
+                    <input asp-for="Year" class="form-control" />
+                    <span asp-validation-for="Year" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="LocationId" class="form-label"></label>
+                    <select asp-for="LocationId" asp-items="Model.Locations" class="form-select"></select>
+                    <span asp-validation-for="LocationId" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="PricePerDay" class="form-label"></label>
+                    <input asp-for="PricePerDay" class="form-control" />
+                    <span asp-validation-for="PricePerDay" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="Seats" class="form-label"></label>
+                    <input asp-for="Seats" class="form-control" />
+                    <span asp-validation-for="Seats" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-3">
+                    <label asp-for="Category" class="form-label"></label>
+                    <select asp-for="Category" asp-items="Html.GetEnumSelectList<CarCategory>()" class="form-select"></select>
+                </div>
+
+                <div class="col-md-3">
+                    <label asp-for="Transmission" class="form-label"></label>
+                    <select asp-for="Transmission" asp-items="Html.GetEnumSelectList<Transmission>()" class="form-select"></select>
+                </div>
+
+                <div class="col-md-3">
+                    <label asp-for="Fuel" class="form-label"></label>
+                    <select asp-for="Fuel" asp-items="Html.GetEnumSelectList<FuelType>()" class="form-select"></select>
+                </div>
+
+                <div class="col-md-3">
+                    <label asp-for="Status" class="form-label"></label>
+                    <select asp-for="Status" asp-items="Html.GetEnumSelectList<CarStatus>()" class="form-select"></select>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="ImageFile" class="form-label">Change Image (Optional)</label>
+                    <input asp-for="ImageFile" type="file" accept="image/*" class="form-control" />
+                    @if (!string.IsNullOrEmpty(Model.ExistingImageUrl))
+                    {
+                        <img src="@Model.ExistingImageUrl" alt="Current Image" class="mt-2 rounded" style="height: 80px;" />
+                    }
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Description" class="form-label"></label>
+                    <textarea asp-for="Description" rows="2" class="form-control"></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between mt-4">
+                <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary px-4">Update Car</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

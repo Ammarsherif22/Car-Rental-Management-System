@@ -1,0 +1,98 @@
+﻿@model Cars.Models.Car
+@{
+    ViewData["Title"] = Model.Name;
+    Layout = "~/Views/Shared/_SiteLayout.cshtml";
+
+    var days = 0;
+    if (DateOnly.TryParse((string?)ViewBag.PickupDate, out var pDate) &&
+        DateOnly.TryParse((string?)ViewBag.ReturnDate, out var rDate) &&
+        rDate > pDate)
+    {
+        days = rDate.DayNumber - pDate.DayNumber;
+    }
+}
+
+<section class="details-page">
+    <div class="details-main">
+        <img class="details-hero-img" src="@(Model.ImageUrl ?? "")" alt="@Model.Name" />
+
+        <div class="details-block">
+            <h3>Description</h3>
+            <p>@(Model.Description ?? "No description provided.")</p>
+        </div>
+
+        <div class="details-block">
+            <h3>Customer Reviews (@Model.Reviews.Count)</h3>
+
+            @if (!Model.Reviews.Any())
+            {
+                <p>No reviews yet for this car.</p>
+            }
+            else
+            {
+                foreach (var review in Model.Reviews.OrderByDescending(r => r.CreatedAt))
+                {
+                    <div class="review-item">
+                        <div class="review-item-head">
+                            <strong>@review.User?.FullName</strong>
+                            <span class="stars">@(new string('★', review.Rating))</span>
+                        </div>
+                        <p>@review.Comment</p>
+                        <small>@review.CreatedAt.ToString("MMM dd, yyyy")</small>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+
+    <aside class="details-card">
+        <span class="car-details-category">@Model.Category</span>
+
+        <div class="car-details-title-row">
+            <h2>@Model.Name (@Model.Year)</h2>
+            <div class="car-details-price">
+                @Model.PricePerDay.ToString("N0") EGP
+                <small>per day</small>
+            </div>
+        </div>
+
+        <p class="pickup-point">
+            <i class="fa-solid fa-location-dot"></i>
+            Pick-up point: <strong>@Model.Location?.City - @Model.Location?.PickupPoint</strong>
+        </p>
+
+        <ul class="spec-list">
+            <li><span>Transmission</span><strong>@Model.Transmission</strong></li>
+            <li><span>Fuel Type</span><strong>@Model.Fuel</strong></li>
+            <li><span>Seats</span><strong>@Model.Seats Persons</strong></li>
+            <li><span>Plate Number</span><strong>@Model.PlateNumber</strong></li>
+        </ul>
+
+        @if (days > 0)
+        {
+            <div class="booking-info">
+                <strong>Pick-up:</strong> @ViewBag.PickupDate<br>
+                <strong>Return:</strong> @ViewBag.ReturnDate (@days @(days == 1 ? "day" : "days"))<br>
+                <strong>Rental total:</strong> @((Model.PricePerDay * days).ToString("N0")) EGP
+            </div>
+        }
+        else
+        {
+            <div class="booking-info">
+                Choose your dates on the home page to see the rental total.
+            </div>
+        }
+
+        <div class="details-actions">
+            <a class="btn btn-outline" asp-controller="Cars" asp-action="Index" asp-fragment="cars">Back</a>
+            <a class="btn btn-primary"
+               asp-controller="Bookings"
+               asp-action="Checkout"
+               asp-route-carId="@Model.Id"
+               asp-route-pickupDate="@ViewBag.PickupDate"
+               asp-route-returnDate="@ViewBag.ReturnDate">
+                <i class="fa-solid fa-key"></i> Proceed to Book
+            </a>
+        </div>
+    </aside>
+</section>

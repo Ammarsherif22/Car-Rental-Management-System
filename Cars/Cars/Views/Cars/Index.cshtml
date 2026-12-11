@@ -1,0 +1,180 @@
+﻿@model Cars.ViewModels.CarCatalogViewModel
+@using Cars.Models
+@{
+    ViewData["Title"] = "Premium Car Rental Service";
+    ViewData["Hero"] = true;
+    Layout = "~/Views/Shared/_SiteLayout.cshtml";
+
+    var pickupText = Model.PickupDate?.ToString("yyyy-MM-dd");
+    var returnText = Model.ReturnDate?.ToString("yyyy-MM-dd");
+
+    var tabs = new[]
+    {
+        (CarCategory.Sedan, "Sedan"),
+        (CarCategory.SUV, "SUV"),
+        (CarCategory.Sports, "Sports / Luxury")
+    };
+}
+
+<section class="hero" id="home">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        <span class="badge">Freedom of Mobility</span>
+        <h1>Rent Your Ideal Car Easily &amp; Securely</h1>
+        <p>Get the latest car models at competitive prices with zero hidden fees. Book online in minutes!</p>
+
+        <form class="search-card" method="get" asp-controller="Cars" asp-action="Index" asp-fragment="cars">
+            @if (Model.Category.HasValue)
+            {
+                <input type="hidden" name="category" value="@Model.Category" />
+            }
+
+            <div class="form-group">
+                <label for="locationId"><i class="fa-solid fa-location-dot"></i> Pick-up Location</label>
+                <select id="locationId" name="locationId">
+                    <option value="">All Locations</option>
+                    @foreach (var loc in Model.Locations)
+                    {
+                        <option value="@loc.Value" selected="@(loc.Value == Model.LocationId?.ToString())">@loc.Text</option>
+                    }
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="pickupDate"><i class="fa-regular fa-calendar-days"></i> Pick-up Date</label>
+                <input type="date" id="pickupDate" name="pickupDate" value="@pickupText">
+            </div>
+
+            <div class="form-group">
+                <label for="returnDate"><i class="fa-regular fa-calendar-check"></i> Return Date</label>
+                <input type="date" id="returnDate" name="returnDate" value="@returnText">
+            </div>
+
+            <button type="submit" class="btn btn-primary search-btn"><i class="fa-solid fa-magnifying-glass"></i> Search Cars</button>
+        </form>
+    </div>
+</section>
+
+<section class="stats-bar" aria-label="DriveRent statistics">
+    <div class="stat-item"><i class="fa-solid fa-car"></i><div><strong>500+</strong><span>Modern Cars</span></div></div>
+    <div class="stat-item"><i class="fa-solid fa-users"></i><div><strong>15,000+</strong><span>Happy Clients</span></div></div>
+    <div class="stat-item"><i class="fa-solid fa-headset"></i><div><strong>24/7</strong><span>Support</span></div></div>
+    <div class="stat-item"><i class="fa-solid fa-shield-halved"></i><div><strong>100%</strong><span>Insured Vehicles</span></div></div>
+</section>
+
+<section class="features-section section" id="features">
+    <div class="section-header">
+        <span class="eyebrow">WHY CHOOSE US</span>
+        <h2>A Better Way to Rent</h2>
+        <p>Enjoy a smooth, secure, and transparent car rental experience.</p>
+    </div>
+    <div class="features-grid">
+        <article class="feature-card"><div class="feature-icon"><i class="fa-solid fa-shield-halved"></i></div><h3>Full Comprehensive Insurance</h3><p>Travel with confidence with insured vehicles and clear rental terms.</p></article>
+        <article class="feature-card"><div class="feature-icon"><i class="fa-solid fa-wallet"></i></div><h3>Transparent Pricing</h3><p>Know the daily rate and rental total before you proceed.</p></article>
+        <article class="feature-card"><div class="feature-icon"><i class="fa-solid fa-headset"></i></div><h3>24/7 Customer Support</h3><p>Our support team is here to help whenever you need assistance.</p></article>
+    </div>
+</section>
+
+<section class="cars-section section" id="cars">
+    <div class="section-header">
+        <span class="eyebrow">OUR FLEET</span>
+        <h2>Featured Vehicles</h2>
+        <p>Explore our curated list of cars ready for your next trip.</p>
+    </div>
+
+    <div class="filter-tabs" role="group" aria-label="Filter cars by category">
+        <a class="filter-btn @(Model.Category == null ? "active" : "")"
+           asp-controller="Cars" asp-action="Index" asp-fragment="cars"
+           asp-route-locationId="@Model.LocationId"
+           asp-route-pickupDate="@pickupText"
+           asp-route-returnDate="@returnText">All</a>
+
+        @foreach (var (cat, label) in tabs)
+        {
+            <a class="filter-btn @(Model.Category == cat ? "active" : "")"
+               asp-controller="Cars" asp-action="Index" asp-fragment="cars"
+               asp-route-category="@cat"
+               asp-route-locationId="@Model.LocationId"
+               asp-route-pickupDate="@pickupText"
+               asp-route-returnDate="@returnText">@label</a>
+        }
+    </div>
+
+    @if (Model.PickupDate.HasValue && Model.ReturnDate.HasValue && Model.ReturnDate >= Model.PickupDate)
+    {
+        var days = Model.ReturnDate.Value.DayNumber - Model.PickupDate.Value.DayNumber;
+        <div class="search-message">
+            Showing cars available from @Model.PickupDate.Value.ToString("dd MMM yyyy")
+            to @Model.ReturnDate.Value.ToString("dd MMM yyyy")
+            (@days @(days == 1 ? "day" : "days")).
+        </div>
+    }
+
+    <div class="cars-grid" aria-live="polite">
+        @if (!Model.Cars.Any())
+        {
+            <p class="empty-cars">No cars available matching your criteria. Try changing the dates or filters.</p>
+        }
+
+        @foreach (var car in Model.Cars)
+        {
+            <article class="car-card">
+                <div class="car-img-wrapper">
+                    <img src="@(car.ImageUrl ?? "")" alt="@car.Name" loading="lazy">
+                    <span class="car-category">@car.Category</span>
+                </div>
+
+                <div class="car-info">
+                    <div class="car-title-row">
+                        <h3>@car.Name <small>(@car.Year)</small></h3>
+                        <div class="car-price">
+                            @car.PricePerDay.ToString("N0") EGP
+                            <small>per day</small>
+                        </div>
+                    </div>
+
+                    <div class="car-specs">
+                        <span><i class="fa-solid fa-gears"></i> @car.Transmission</span>
+                        <span><i class="fa-solid fa-users"></i> @car.Seats Seats</span>
+                        <span><i class="fa-solid fa-gas-pump"></i> @car.Fuel</span>
+                        @if (car.Location != null)
+                        {
+                            <span><i class="fa-solid fa-location-dot"></i> @car.Location.City</span>
+                        }
+                    </div>
+
+                    <div class="car-card-actions">
+                        <a class="btn btn-outline" asp-controller="Cars" asp-action="Details"
+                           asp-route-id="@car.Id" asp-route-pickupDate="@pickupText" asp-route-returnDate="@returnText">
+                            View Details
+                        </a>
+                        <a class="btn btn-primary" asp-controller="Bookings" asp-action="Checkout"
+                           asp-route-carId="@car.Id" asp-route-pickupDate="@pickupText" asp-route-returnDate="@returnText">
+                            <i class="fa-solid fa-key"></i> Book Now
+                        </a>
+                    </div>
+                </div>
+            </article>
+        }
+    </div>
+</section>
+
+<section class="reviews-section section" id="reviews">
+    <div class="section-header">
+        <span class="eyebrow">CUSTOMER STORIES</span>
+        <h2>What Our Customers Say</h2>
+        <p>Reliable service makes every journey better.</p>
+    </div>
+    <div class="reviews-grid">
+        <article class="review-card">
+            <div class="review-stars" aria-label="5 out of 5 stars">★★★★★</div>
+            <p>“The booking process was simple, and the car was clean and ready on time. Great experience.”</p>
+            <div class="review-author"><div class="review-avatar">AM</div><div><strong>Ahmed M.</strong><span>Verified Customer</span></div></div>
+        </article>
+        <article class="review-card">
+            <div class="review-stars" aria-label="5 out of 5 stars">★★★★★</div>
+            <p>“Clear pricing and helpful support. I would use DriveRent again for my next trip.”</p>
+            <div class="review-author"><div class="review-avatar">NS</div><div><strong>Nour S.</strong><span>Verified Customer</span></div></div>
+        </article>
+    </div>
+</section>

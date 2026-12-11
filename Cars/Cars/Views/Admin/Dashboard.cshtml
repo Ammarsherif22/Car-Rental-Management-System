@@ -1,0 +1,108 @@
+﻿@model Cars.ViewModels.AdminDashboardViewModel
+@{
+    Layout = "~/Views/Shared/_AdminSiteLayout.cshtml";
+    ViewData["Title"] = "Dashboard Overview";
+
+    var total = Model.TotalCars;
+    var available = Model.AvailableCars;
+    var unavailable = total - available;
+    var availablePct = total == 0 ? 0 : (int)Math.Round(available * 100.0 / total);
+    var utilization = total == 0 ? 0 : 100 - availablePct;
+}
+
+<div class="welcome-row">
+    <div>
+        <h2>Welcome back, Admin <span>✦</span></h2>
+        <p>Here&rsquo;s what&rsquo;s happening with your rental business today.</p>
+    </div>
+    <a class="btn btn-primary" asp-controller="AdminCars" asp-action="Create"><i class="fa-solid fa-plus"></i> Add New Car</a>
+</div>
+
+<div class="stats-grid">
+    <article class="stat-card">
+        <div class="stat-top"><span>Total Cars</span><span class="stat-icon gold"><i class="fa-solid fa-car-side"></i></span></div>
+        <div class="stat-value">@Model.TotalCars</div>
+        <div class="stat-foot"><span class="stat-note">Fleet inventory</span><span class="stat-mini">@Model.AvailableCars available</span></div>
+    </article>
+
+    <article class="stat-card">
+        <div class="stat-top"><span>Total Bookings</span><span class="stat-icon blue"><i class="fa-solid fa-calendar-check"></i></span></div>
+        <div class="stat-value">@Model.TotalBookings</div>
+        <div class="stat-foot"><span class="stat-note">All booking records</span><span class="stat-mini">All time</span></div>
+    </article>
+
+    <article class="stat-card">
+        <div class="stat-top"><span>Pending Receipts</span><span class="stat-icon purple"><i class="fa-solid fa-receipt"></i></span></div>
+        <div class="stat-value">@Model.PendingPaymentsCount</div>
+        <div class="stat-foot"><span class="stat-note">Waiting for review</span><a class="stat-mini" asp-controller="AdminPayments" asp-action="Index">Review</a></div>
+    </article>
+
+    <article class="stat-card">
+        <div class="stat-top"><span>Confirmed Revenue</span><span class="stat-icon green"><i class="fa-solid fa-wallet"></i></span></div>
+        <div class="stat-value">@Model.TotalRevenue.ToString("N0") <small style="font-size:12px">EGP</small></div>
+        <div class="stat-foot"><span class="stat-note">Confirmed &amp; completed</span><span class="stat-mini">Bookings</span></div>
+    </article>
+</div>
+
+<div class="content-grid">
+    <section class="panel bookings-panel">
+        <div class="panel-heading">
+            <div><h3>Recent Bookings</h3><p>Latest activity across your fleet</p></div>
+            <a class="text-btn" asp-controller="AdminBookings" asp-action="Index">View all <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+
+        @if (!Model.RecentBookings.Any())
+        {
+            <div class="empty-note">No bookings yet.</div>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>BOOKING ID</th><th>CUSTOMER</th><th>PICK-UP</th><th>DATE</th><th>TOTAL</th><th>STATUS</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var booking in Model.RecentBookings)
+                        {
+                            <tr>
+                                <td class="booking-id">@booking.Reference</td>
+                                <td>
+                                    <div class="customer-cell">
+                                        <span class="customer-avatar">@char.ToUpper(booking.ContactName[0])</span>
+                                        <div><div class="cell-main">@booking.ContactName</div></div>
+                                    </div>
+                                </td>
+                                <td>@booking.PickupLocation?.City</td>
+                                <td>@booking.PickupDate.ToString("yyyy-MM-dd")</td>
+                                <td>@booking.TotalAmount.ToString("N0") EGP</td>
+                                <td><span class="status @booking.Status.ToString().ToLower()">@booking.Status</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <section class="panel fleet-panel">
+        <div class="panel-heading">
+            <div><h3>Fleet Availability</h3><p>Current fleet status</p></div>
+            <span class="small-pill">Overview</span>
+        </div>
+
+        <div class="availability-chart">
+            <div class="donut" style="background: conic-gradient(var(--green) 0 @(availablePct)%, var(--blue) @(availablePct)% 100%)">
+                <div class="donut-center"><strong>@available</strong><span>Available</span></div>
+            </div>
+            <div class="legend">
+                <div><span class="legend-dot available"></span><span>Available</span><strong>@available</strong></div>
+                <div><span class="legend-dot rented"></span><span>Not available</span><strong>@unavailable</strong></div>
+            </div>
+        </div>
+
+        <div class="panel-divider"></div>
+        <div class="fleet-footer"><span>Fleet utilization</span><strong>@utilization%</strong></div>
+        <div class="progress-track"><div class="progress-fill" style="width:@(utilization)%"></div></div>
+    </section>
+</div>

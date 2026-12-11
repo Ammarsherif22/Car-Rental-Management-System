@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] | DriveRent Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin-extra.css" asp-append-version="true" />
+</head>
+<body>
+    @{
+        var current = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+        var adminName = User.Identity?.Name ?? "Admin";
+        string Active(string c) => current == c ? "active" : "";
+    }
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <a class="brand" asp-controller="Admin" asp-action="Dashboard">
+                <i class="fa-solid fa-car-side"></i>
+                <span>Drive<strong>Rent</strong></span>
+            </a>
+
+            <div class="admin-profile">
+                <div class="avatar"><i class="fa-solid fa-user-shield"></i></div>
+                <div>
+                    <strong>Administrator</strong>
+                    <small>@adminName</small>
+                </div>
+            </div>
+
+            <p class="menu-label">MAIN MENU</p>
+            <nav class="side-nav" aria-label="Admin navigation">
+                <a class="side-link @Active("Admin")" asp-controller="Admin" asp-action="Dashboard">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a class="side-link @Active("AdminPayments")" asp-controller="AdminPayments" asp-action="Index">
+                    <i class="fa-solid fa-receipt"></i>
+                    <span>Payment Reviews</span>
+                </a>
+                <a class="side-link @Active("AdminBookings")" asp-controller="AdminBookings" asp-action="Index">
+                    <i class="fa-solid fa-calendar-check"></i>
+                    <span>Bookings</span>
+                </a>
+                <a class="side-link @Active("AdminCars")" asp-controller="AdminCars" asp-action="Index">
+                    <i class="fa-solid fa-car"></i>
+                    <span>Manage Cars</span>
+                </a>
+                <a class="side-link @Active("AdminLocations")" asp-controller="AdminLocations" asp-action="Index">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <span>Locations</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <a class="side-link" asp-controller="Cars" asp-action="Index">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>Back to Website</span>
+                </a>
+                <form asp-controller="Account" asp-action="Logout" method="post" class="logout-form">
+                    <button type="submit" class="side-link logout-btn">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>Logout</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <main class="main-area">
+            <header class="topbar">
+                <button class="icon-btn menu-toggle" id="menuToggle" type="button" aria-label="Toggle menu">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="page-heading">
+                    <span class="eyebrow">DRIVERENT MANAGEMENT</span>
+                    <h1>@ViewData["Title"]</h1>
+                </div>
+                <div class="topbar-actions">
+                    <span class="today-label">@DateTime.Now.ToString("ddd, dd MMM yyyy")</span>
+                    <div class="top-avatar">@char.ToUpper(adminName[0])</div>
+                </div>
+            </header>
+
+            <section class="view active">
+                @RenderBody()
+            </section>
+
+            <footer class="page-footer">
+                <span>&copy; @DateTime.Now.Year DriveRent. Admin panel.</span>
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        var menuToggle = document.getElementById('menuToggle');
+        var sidebar = document.getElementById('sidebar');
+        if (menuToggle) {
+            menuToggle.addEventListener('click', function () { sidebar.classList.toggle('open'); });
+        }
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

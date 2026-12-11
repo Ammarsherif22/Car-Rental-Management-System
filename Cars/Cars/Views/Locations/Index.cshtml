@@ -1,0 +1,37 @@
+﻿@model IEnumerable<Cars.Models.Location>
+@using Cars.Models
+@{
+    ViewData["Title"] = "Our Locations";
+    Layout = "~/Views/Shared/_SiteLayout.cshtml";
+}
+
+<section class="locations-page">
+    <div class="section-header">
+        <span class="eyebrow">OUR BRANCHES</span>
+        <h2>Pick-up &amp; Return Locations</h2>
+        <p>Find our branches across Egypt and browse the available cars at each location.</p>
+    </div>
+
+    <div class="locations-grid">
+        @foreach (var location in Model)
+        {
+            <article class="location-card">
+                <span class="badge">@location.City</span>
+                <h3>@(location.PickupPoint ?? location.City)</h3>
+                <p>
+                    <i class="fa-solid fa-car"></i>
+                    Available fleet:
+                    <strong>@location.Cars.Count(c => c.Status == CarStatus.Available) cars</strong>
+                </p>
+
+                <a class="btn btn-outline"
+                   asp-controller="Cars"
+                   asp-action="Index"
+                   asp-route-locationId="@location.Id"
+                   asp-fragment="cars">
+                    Browse Cars at This Branch
+                </a>
+            </article>
+        }
+    </div>
+</section>

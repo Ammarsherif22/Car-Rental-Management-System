@@ -1,0 +1,72 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Admin Panel</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="bg-light">
+    <div class="d-flex" style="min-height: 100vh;">
+        <!-- Sidebar -->
+        <nav class="bg-dark text-white p-3 d-flex flex-column" style="width: 260px;">
+            <h4 class="text-warning fw-bold mb-4 text-center">Admin Panel</h4>
+
+            <ul class="nav nav-pills flex-column mb-auto gap-1">
+                <li class="nav-item">
+                    <a class="nav-link text-white" asp-controller="Admin" asp-action="Dashboard">
+                        Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white" asp-controller="AdminPayments" asp-action="Index">
+                        Payment Reviews
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white" asp-controller="AdminBookings" asp-action="Index">
+                        Manage Bookings
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white" asp-controller="AdminCars" asp-action="Index">
+                        Manage Cars
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white" asp-controller="AdminLocations" asp-action="Index">
+                        Manage Locations
+                    </a>
+                </li>
+            </ul>
+
+            <hr class="text-secondary" />
+            <div class="d-grid gap-2">
+                <a class="btn btn-outline-light btn-sm" asp-controller="Cars" asp-action="Index">
+                    Back to Website
+                </a>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="btn btn-danger btn-sm w-100">Logout</button>
+                </form>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="flex-grow-1 d-flex flex-column">
+            <header class="bg-white shadow-sm px-4 py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold text-secondary">@ViewData["Title"]</h5>
+                <span class="text-muted small">Logged in as: <strong>@User.Identity?.Name</strong></span>
+            </header>
+
+            <main class="p-4 flex-grow-1">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
